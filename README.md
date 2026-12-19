@@ -1,0 +1,21 @@
+# skilllint
+
+[![npm version](https://img.shields.io/npm/v/@farryq/skilllint.svg)](https://www.npmjs.com/package/@farryq/skilllint)
+[![CI](https://github.com/farryq/skilllint/actions/workflows/ci.yml/badge.svg)](https://github.com/farryq/skilllint/actions)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+
+Zero-dependency **validator, token-weight profiler & security linter for AI Agent `SKILL.md` packages** — catches missing/weak YAML frontmatter, invalid kebab-case names, broken relative `references/`/`scripts/` links, token bloat, hardcoded secrets & prompt-injection overrides before loading third-party skills.
+
+## Quick Start
+
+```bash
+# Lint all SKILL.md packages in the current repo
+npx @farryq/skilllint . --ci --min-score 80
+
+# Run built-in demo
+npx @farryq/skilllint --demo
+```
+
+## License
+
+MIT © farryq
