@@ -12,8 +12,12 @@ Zero-dependency **validator, token-weight profiler & security linter for AI Agen
 # Lint all SKILL.md packages in the current repo
 npx @farryq/skilllint . --ci --min-score 80
 
-# Run built-in demo
-npx @farryq/skilllint --demo
+# Scaffold a clean Grade-A SKILL.md package
+npx @farryq/skilllint init my-skill
+
+# Export Markdown PR table or SARIF 2.1.0
+npx @farryq/skilllint . --markdown
+npx @farryq/skilllint . --sarif
 ```
 
 ## License

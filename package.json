@@ -1,6 +1,6 @@
 {
   "name": "@farryq/skilllint",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Zero-dependency validator, token-weight profiler & security linter for AI Agent SKILL.md packages — checks YAML frontmatter, broken relative script/reference links, token bloat, secrets & prompt-injection overrides.",
   "type": "module",
   "license": "MIT",

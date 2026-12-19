@@ -225,3 +225,73 @@ export function renderSkillLintReport(report: SkillLintReport): string {
   }
   return lines.join("\n");
 }
+
+export function renderSkillLintMarkdown(report: SkillLintReport): string {
+  const lines = [
+    `### 🧩 skilllint Report — **${report.score}/100 (Grade ${report.grade})**`,
+    "",
+    `Scanned **${report.skillsScanned}** \`SKILL.md\` package(s) · **${report.totalTokens}** total tokens · **${report.findings.length}** finding(s).`,
+    "",
+  ];
+  if (report.findings.length === 0) {
+    lines.push("All SKILL.md packages passed frontmatter, link, token & security checks.");
+    return lines.join("\n");
+  }
+  lines.push("| Severity | Rule | Skill | Issue |", "| :---: | :--- | :--- | :--- |");
+  for (const f of report.findings) {
+    lines.push(`| \`${f.severity.toUpperCase()}\` | \`${f.ruleId}\` | \`${f.file}\` | ${f.message} |`);
+  }
+  return lines.join("\n");
+}
+
+export function toSkillSarif(report: SkillLintReport): Record<string, unknown> {
+  const rulesMap = new Map<string, { id: string; shortDescription: { text: string } }>();
+  for (const f of report.findings) {
+    if (!rulesMap.has(f.ruleId)) {
+      rulesMap.set(f.ruleId, { id: f.ruleId, shortDescription: { text: f.message } });
+    }
+  }
+  return {
+    $schema: "https://json.schemastore.org/sarif-2.1.0.json",
+    version: "2.1.0",
+    runs: [
+      {
+        tool: {
+          driver: {
+            name: "skilllint",
+            version: "0.2.0",
+            informationUri: "https://github.com/farryq/skilllint",
+            rules: [...rulesMap.values()],
+          },
+        },
+        results: report.findings.map((f) => ({
+          ruleId: f.ruleId,
+          level: f.severity === "critical" || f.severity === "high" ? "error" : f.severity === "medium" ? "warning" : "note",
+          message: { text: `${f.message} Fix: ${f.fix}` },
+          locations: [{ physicalLocation: { artifactLocation: { uri: f.file }, region: { startLine: 1 } } }],
+        })),
+      },
+    ],
+  };
+}
+
+export function scaffoldSkill(targetDir: string, rawName: string): string {
+  const name = rawName
+    .toLowerCase()
+    .replace(/[^a-z0-9-]+/g, "-")
+    .replace(/^-+|-+$/g, "") || "my-skill";
+  const dir = path.resolve(targetDir, name);
+  fs.mkdirSync(path.join(dir, "references"), { recursive: true });
+  fs.writeFileSync(
+    path.join(dir, "references", "checklist.md"),
+    `# ${name} Reference Checklist\n\n- Verify inputs and constraints before running commands.\n- Summarize results concisely.\n`,
+    "utf8"
+  );
+  const skillPath = path.join(dir, "SKILL.md");
+  fs.writeFileSync(
+    skillPath,
+    `---\nname: ${name}\ndescription: Describe what ${name} does and exactly when an agent should trigger it.\n---\n\n# ${name}\n\n## Workflow\n\n1. Review the [reference checklist](references/checklist.md).\n2. Execute the requested steps carefully and verify outputs.\n`,
+    "utf8"
+  );
+  return skillPath;
+}
