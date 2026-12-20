@@ -20,6 +20,16 @@ npx @farryq/skilllint . --markdown
 npx @farryq/skilllint . --sarif
 ```
 
+## GitHub Actions
+
+```yaml
+- uses: farryq/skilllint@v0.4.0
+  with:
+    directory: .
+    min-score: "80"
+    markdown-summary: "true"
+```
+
 ## License
 
 MIT © farryq
